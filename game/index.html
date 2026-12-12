@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091d29">
+<title>LUMEN — The Drowned Archive</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+<header><div class="brand"><span class="sigil">◇</span><div><h1>LUMEN</h1><p>THE DROWNED ARCHIVE</p></div></div><div class="chapter"><span id="depth">DEPTH 01 / 03</span><strong id="levelName">The Glass Vestibule</strong></div><button id="sound" title="Toggle synthesized sound">SOUND ON ♫</button></header>
+<section class="instruments" aria-label="Run statistics"><div><span>EXPEDITION TIME</span><strong id="timer">00:00<span>.0</span></strong></div><div><span>FOOTSTEPS</span><strong id="steps">000</strong></div><div><span>MEMORY PRISMS</span><strong id="prisms">◇ ◇ ◇</strong></div><div class="objective"><span id="objectiveLabel">YOUR OBJECTIVE</span><strong id="objective">Recover 3 prisms. Wake the gate.</strong></div></section>
+<section class="workspace">
+<div class="board-wrap"><div class="board-heading"><span><i></i> LIVE CARTOGRAPHY</span><span id="seed">ARCHIVE / PROCEDURAL</span></div><canvas id="maze" width="860" height="568" aria-label="Maze. Move with arrow keys or WASD, or click a passage." tabindex="0"></canvas><div class="board-foot"><span><b>W A S D</b> / <b>↑ ↓ ← →</b> move · click a passage to walk</span><span>GOLD = WAY OUT ↗</span></div></div>
+<aside>
+<section class="survey"><div class="section-label">01 / FIELD SURVEY <span id="percent">0%</span></div><canvas id="minimap" width="240" height="180" aria-label="Explored-only minimap"></canvas><div class="survey-caption">The unknown becomes a memory.</div><div class="legend"><span><i class="you"></i> You</span><span><i class="visited"></i> Charted</span><span><i class="exit"></i> Exit</span></div></section>
+<section class="mission"><div class="section-label">02 / THE RESONANCE</div><h2 id="missionTitle">Bring back the light.</h2><p id="message">Three prisms lie in the flooded halls. Find them to open the golden return gate.</p><div id="prismList"><span>Ⅰ &nbsp; STILL LOST</span><span>Ⅱ &nbsp; STILL LOST</span><span>Ⅲ &nbsp; STILL LOST</span></div></section>
+<section class="tools"><button id="sonar"><span>◎ &nbsp; ECHO PULSE</span><small id="charges">3 LEFT · +8s / USE</small></button><p>Space reveals halls for 4s. Click to navigate.</p><button id="stitch"><span>✧ &nbsp; PHASE STITCH [E]</span><small id="stitchCharge">1 LEFT · +12s</small></button><p>Face a wall. Stitch a new shortcut.</p><button class="quiet" id="restart">↻ &nbsp; New expedition</button></section>
+</aside>
+</section>
+<footer><span>AN EXPEDITION INTO THE LIGHT BELOW</span><span>Every descent is a new labyrinth.</span><span id="status">READY TO DESCEND</span></footer>
+<div id="overlay" class="overlay"><section class="modal"><div class="eyebrow">A CARTOGRAPHER'S TALE</div><div class="modal-symbol">◇</div><h2>The sea kept<br>our memories.</h2><p>Descend into a forgotten archive. Recover its three memory prisms, chart the dark, and find your way back to the light.</p><div class="intro-rules"><span>◇ Collect 3 prisms</span><span>◎ Echo reveals · 8s / ✧ Stitch a wall · 12s</span><span>↗ Reach the gold gate</span></div><button id="begin" class="primary">ENTER THE ARCHIVE <span>→</span></button><small>WASD / arrows or click corridors · 3 depths · no time limit</small></section></div>
+<div id="results" class="overlay hidden"><section class="modal result-modal"><div class="eyebrow" id="resultEyebrow">DEPTH CHARTED</div><div class="modal-symbol">✧</div><h2 id="resultTitle">A memory<br>resurfaced.</h2><p id="resultText">The archive remembers your footsteps.</p><div class="result-stats"><div><span>RUN TIME</span><strong id="resultTime"></strong></div><div><span>STEPS</span><strong id="resultSteps"></strong></div><div><span>EXPLORED</span><strong id="resultMap"></strong></div></div><button id="next" class="primary">DESCEND TO DEPTH 02 →</button><small id="resultHint">Longer halls. Fewer echoes. A new way home.</small></section></div>
+</main><script type="module" src="src/run.js"></script>
+</body></html>
