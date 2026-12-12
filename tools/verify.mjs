@@ -25,6 +25,12 @@ try {
   // Mouse movement: choose an adjacent reachable and already charted corridor.
   const mouse=await page.evaluate(async()=>{const {state}=await import('./src/run.js');const {neighbors}=await import('./src/maze.js');const {boardGeometry}=await import('./src/render.js');const id=neighbors(state.maze,state.player)[0],c=state.maze.cells[id],g=boardGeometry(state.maze),r=document.getElementById('maze').getBoundingClientRect();return {id,x:r.left+(g.x+(c.x+.5)*g.size)*r.width/860,y:r.top+(g.y+(c.y+.5)*g.size)*r.height/568};});
   await page.mouse.click(mouse.x,mouse.y);await page.waitForTimeout(200);assert.equal((await snapshot()).player,mouse.id);
+  // Capture ordinary exploration before Echo can temporarily expose every hall.
+  const coverState=await snapshot();
+  assert.ok(coverState.maze.cells.some(c=>c.seen));
+  assert.ok(coverState.maze.cells.filter(c=>!c.seen).length>coverState.maze.cells.length*.8);
+  assert.equal(coverState.maze.cells[coverState.maze.exit].seen,false);
+  await page.waitForTimeout(450);await page.screenshot({path:'screenshots/01-cover.jpg',type:'jpeg',quality:86});
   const before=await snapshot();await page.keyboard.press('Space');const after=await snapshot();assert.equal(after.penalty,before.penalty+8000);assert.equal(after.charges,2);
   // Test an actual wall mutation, including a failed movement that sets facing.
   const wall=await page.evaluate(async()=>{const {state}=await import('./src/run.js');const c=state.maze.cells[state.player];return c.walls.findIndex((w,d)=>w&&((d===0&&c.y>0)||(d===1&&c.x<state.maze.cols-1)||(d===2&&c.y<state.maze.rows-1)||(d===3&&c.x>0)));});
@@ -32,7 +38,8 @@ try {
   let current=await snapshot();
   await walkTo(current.maze.prisms[0].id);
   current=await snapshot();await walkTo(current.maze.prisms[1].id);
-  await page.waitForTimeout(450);await page.screenshot({path:'screenshots/01-cover.jpg',type:'jpeg',quality:86});
+  // Let the temporary full-board reveal expire before the remaining captures.
+  await page.waitForTimeout(Math.max(0,current.echoUntil-await page.evaluate(()=>performance.now()))+100);
   current=await snapshot();await walkTo(current.maze.prisms[2].id);
   current=await snapshot();await walkTo(current.maze.exit,1);
   await page.waitForTimeout(400);await page.screenshot({path:'screenshots/03-gate-awakened.jpg',type:'jpeg',quality:86});

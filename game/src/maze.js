@@ -51,7 +51,15 @@ export function findPath(maze,start,target,onlySeen=false) {
   return path;
 }
 export function revealAround(maze,id,radius=2) {
-  const c=maze.cells[id];
-  for(const n of maze.cells)if(Math.abs(n.x-c.x)+Math.abs(n.y-c.y)<=radius)n.seen=true;
-  c.visits++;
+  // Survey follows open passages, never geometric proximity through stone.
+  const queue=[[id,0]],visited=new Set([id]);
+  for(let i=0;i<queue.length;i++) {
+    const [current,distance]=queue[i];
+    maze.cells[current].seen=true;
+    if(distance>=radius)continue;
+    for(const n of neighbors(maze,current))if(!visited.has(n)){
+      visited.add(n);queue.push([n,distance+1]);
+    }
+  }
+  maze.cells[id].visits++;
 }

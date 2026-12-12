@@ -9,7 +9,7 @@ An original illustrated maze expedition through a submerged memory archive. Find
 - **Move:** WASD / arrow keys, or click a charted passage to walk there.
 - **Echo:** Space / Echo Pulse reveals all halls for four seconds, but adds eight seconds to your run. Later depths have fewer charges.
 - **Phase stitch:** Face an interior wall by trying to move into it, then press E / Phase Stitch. One use per depth opens that wall permanently, at a twelve-second cost.
-- **Survey:** The minimap permanently records nearby explored cells; your actual footsteps leave an etched thread on the board.
+- **Survey:** Uncharted halls stay hidden in ink. Walking reveals up to two cells along open passages, never through walls, and both maps retain your discoveries. The exit appears once surveyed (or temporarily during Echo); distant prisms remain guiding landmarks. Your actual footsteps leave an etched thread on the board.
 - **Finish:** Recover every prism and enter the gold portal. Each depth reports time, steps, and exploration; the final screen totals the expedition.
 
 No downloads, dependencies, tracking, external assets, or build step. Art is drawn in Canvas; sounds are synthesized with WebAudio. Open `game/index.html` through any static HTTP server.

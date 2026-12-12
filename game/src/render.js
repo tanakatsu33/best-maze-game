@@ -20,12 +20,14 @@ export function renderArchive(ctx,state,now) {
   const bw=maze.cols*s,bh=maze.rows*s;
   ctx.fillStyle='#020e17aa';ctx.fillRect(ox-13,oy+4,bw+26,bh+23);
   ctx.strokeStyle='#3d6b6d';ctx.lineWidth=1;ctx.strokeRect(ox-14,oy-14,bw+28,bh+28);
+  // Opaque, featureless ink hides uncharted topology rather than dimming it.
+  ctx.fillStyle='#081a23';ctx.fillRect(ox,oy,bw,bh);
   for(const c of maze.cells) {
-    const x=ox+c.x*s,y=oy+c.y*s,visible=c.seen||pulse;
-    ctx.fillStyle=visible?(c.visits?'#24474b':'#1b3941'):'#102a34';ctx.fillRect(x,y,s,s);
-    ctx.strokeStyle=visible?'#31535a55':'#19364155';ctx.lineWidth=.5;ctx.strokeRect(x+3,y+3,s-6,s-6);
+    if(!c.seen&&!pulse)continue;
+    const x=ox+c.x*s,y=oy+c.y*s;
+    ctx.fillStyle=c.visits?'#24474b':'#1b3941';ctx.fillRect(x,y,s,s);
+    ctx.strokeStyle='#31535a55';ctx.lineWidth=.5;ctx.strokeRect(x+3,y+3,s-6,s-6);
     if(c.visits){ctx.fillStyle='#8bcdb655';ctx.beginPath();ctx.arc(x+s/2,y+s/2,1.7,0,Math.PI*2);ctx.fill();}
-    if(!visible&&c.id%7===0){line(ctx,x+s*.3,y+s*.6,x+s*.55,y+s*.6,'#30505b66');}
   }
   // The thread is the actual route walked, not a solution overlay.
   if(state.trail.length>1){ctx.beginPath();state.trail.forEach((id,i)=>{const c=maze.cells[id],x=ox+(c.x+.5)*s,y=oy+(c.y+.5)*s;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.strokeStyle='#73d8b866';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();}
@@ -33,13 +35,16 @@ export function renderArchive(ctx,state,now) {
   if(state.route.length){ctx.beginPath();const ids=[state.player,...state.route];ids.forEach((id,i)=>{const c=maze.cells[id],x=ox+(c.x+.5)*s,y=oy+(c.y+.5)*s;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.setLineDash([3,5]);ctx.strokeStyle='#ffd791aa';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}
   // Stone walls: dark submerged footing, solid face, thin luminous top bevel.
   for(const c of maze.cells) {
+    if(!c.seen&&!pulse)continue;
     const x=ox+c.x*s,y=oy+c.y*s;
     const segments=[];
     if(c.walls[0])segments.push([x,y,x+s,y]);
     if(c.walls[3])segments.push([x,y,x,y+s]);
-    if(c.y===maze.rows-1&&c.walls[2])segments.push([x,y+s,x+s,y+s]);
-    if(c.x===maze.cols-1&&c.walls[1])segments.push([x+s,y,x+s,y+s]);
-    for(const [a,b,d,e]of segments){line(ctx,a,b+5,d,e+5,'#05151c',8);line(ctx,a,b,d,e,c.seen||pulse?'#527c7e':'#2e525e',7);line(ctx,a,b-2,d,e-2,c.seen||pulse?'#8cb7ae':'#50747b',1.3);}
+    // Include south/east boundaries when the neighbor is hidden: the wall
+    // belongs to the visible room even if its usual drawing owner is unseen.
+    if(c.walls[2]&&(c.y===maze.rows-1||(!pulse&&!maze.cells[c.id+maze.cols].seen)))segments.push([x,y+s,x+s,y+s]);
+    if(c.walls[1]&&(c.x===maze.cols-1||(!pulse&&!maze.cells[c.id+1].seen)))segments.push([x+s,y,x+s,y+s]);
+    for(const [a,b,d,e]of segments){line(ctx,a,b+5,d,e+5,'#05151c',8);line(ctx,a,b,d,e,'#527c7e',7);line(ctx,a,b-2,d,e-2,'#8cb7ae',1.3);}
   }
   // Etched corner ornaments imply a larger submerged structure.
   for(const [x,y,k]of [[ox-24,oy-24,1],[ox+bw+24,oy-24,-1],[ox-24,oy+bh+24,1],[ox+bw+24,oy+bh+24,-1]]){diamond(ctx,x,y,4,'#7c9c90');line(ctx,x,y,x+k*20,y,'#76958a');}
@@ -54,11 +59,13 @@ export function renderArchive(ctx,state,now) {
     ctx.fillStyle='#d6fff0';ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.fillText(['Ⅰ','Ⅱ','Ⅲ'][i],x,y-s*.34-5);
   });
   const exit=maze.cells[maze.exit],ex=ox+(exit.x+.5)*s,ey=oy+(exit.y+.5)*s,unlocked=maze.prisms.every(p=>p.taken);
+  if(exit.seen||pulse){
   glow(ctx,ex,ey,s*1.2,unlocked?'#ffcf7355':'#ffcf7322');
   ctx.save();ctx.translate(ex,ey);ctx.strokeStyle=gold;ctx.lineWidth=2.5;
   ctx.beginPath();ctx.ellipse(0,0,s*.27,s*.36,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#ffd79155';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,s*.36,s*.46,0,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle=gold;ctx.font=`${s*.4}px Georgia`;ctx.textAlign='center';ctx.fillText(unlocked?'✧':'↗',0,s*.13);
   ctx.font='bold 8px Arial';ctx.fillText('EXIT',0,-s*.5-3);ctx.restore();
+  }
   // A little lantern-bearing cartographer, with a soft reflection underneath.
   const c=maze.cells[player],targetX=ox+(c.x+.5)*s,targetY=oy+(c.y+.5)*s;
   state.drawX??=targetX;state.drawY??=targetY;state.drawX+=(targetX-state.drawX)*.42;state.drawY+=(targetY-state.drawY)*.42;
@@ -81,6 +88,6 @@ export function renderExploredMinimap(ctx,state) {
     ctx.fillStyle=c.visits?'#578f89':'#304e5a';ctx.fillRect(x,y,s,s);ctx.strokeStyle='#071b24';ctx.lineWidth=1;
     if(c.walls[0])line(ctx,x,y,x+s,y,'#071b24');if(c.walls[3])line(ctx,x,y,x,y+s,'#071b24');if(c.walls[1])line(ctx,x+s,y,x+s,y+s,'#071b24');if(c.walls[2])line(ctx,x,y+s,x+s,y+s,'#071b24');
   }
-  const e=maze.cells[maze.exit];ctx.strokeStyle=gold;ctx.lineWidth=1.5;ctx.strokeRect(ox+e.x*s+2,oy+e.y*s+2,s-4,s-4);
+  const e=maze.cells[maze.exit];if(e.seen){ctx.strokeStyle=gold;ctx.lineWidth=1.5;ctx.strokeRect(ox+e.x*s+2,oy+e.y*s+2,s-4,s-4);}
   const p=maze.cells[state.player];ctx.fillStyle=mint;ctx.beginPath();ctx.arc(ox+(p.x+.5)*s,oy+(p.y+.5)*s,3,0,Math.PI*2);ctx.fill();
 }
